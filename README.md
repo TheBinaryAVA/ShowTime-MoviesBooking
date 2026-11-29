@@ -2,7 +2,7 @@
 **A full-stack movie ticket booking app built with the MERN stack**
 
 Browse movies · pick seats · pay with Stripe · get email confirmations · manage everything from an admin dashboard
----
+
 
 ## 📑 Table of Contents
 - [Features](#-features)
@@ -117,7 +117,7 @@ stripe listen --forward-to localhost:3000/api/stripe
 | `VITE_CURRENCY` | Currency symbol shown in the UI (e.g. `$`) |
 | `VITE_TMDB_IMAGE_BASE_URL` | `https://image.tmdb.org/t/p/original` |
 
-> Never commit `.env` files — they are already in `.gitignore`.
+
 
 ## 🛠 One-time Service Setup
 
