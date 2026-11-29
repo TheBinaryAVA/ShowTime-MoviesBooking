@@ -1,83 +1,130 @@
-# 🎬 QuickShow – MERN Movie Ticket Booking App
 
-Full-stack movie ticket booking app: browse movies, pick a date/time/seats, pay with Stripe, get email confirmations, and manage everything from an admin dashboard.
+**A full-stack movie ticket booking app built with the MERN stack**
 
-**Stack:** React (Vite) + Tailwind CSS v4 · Node/Express · MongoDB (Mongoose) · Clerk (auth) · Inngest (background jobs) · Stripe (payments) · TMDB API (movie data) · Nodemailer + Brevo SMTP (emails) · Vercel (hosting)
+Browse movies · pick seats · pay with Stripe · get email confirmations · manage everything from an admin dashboard
+---
 
-## Features
-- Sign up / login with email, phone or Google (Clerk, multi-session supported)
-- Movie list, details, cast, favorites, recommendations, trailers
-- Date → time → seat selection (max 5 seats), Stripe checkout
-- Unpaid seats are held for **10 minutes**, then released automatically (Inngest)
-- "Pay now" on My Bookings for pending payments
-- Emails: booking confirmation, reminder ~8h before the show, new-show announcements
-- Admin dashboard: stats, add shows (from TMDB now-playing), list shows, list bookings
+## 📑 Table of Contents
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [One-time Service Setup](#-one-time-service-setup)
 
-## Project structure
+## ✨ Features
+
+**For users**
+- Sign up / log in with email, phone number or Google (Clerk, with multi-session support)
+- Browse now-showing movies, details, cast, trailers and recommendations
+- Save favorite movies
+- Choose date → time → seats (up to 5), then pay securely with Stripe
+- Unpaid seats are held for **10 minutes**, then released automatically
+- "Pay Now" button on pending bookings; full booking history
+- Email notifications: booking confirmation, reminder ~8 hours before the show, new-show announcements
+
+**For admins**
+- Dashboard with total bookings, revenue, active shows and users
+- Add shows from TMDB's now-playing list with multiple dates/times and price
+- View all shows and all bookings
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS v4, React Router, Axios, Lucide, react-player, react-hot-toast |
+| Backend | Node.js, Express, Mongoose |
+| Database | MongoDB Atlas |
+| Auth | [Clerk](https://clerk.com) |
+| Background jobs | [Inngest](https://inngest.com) (user sync, seat release, emails, cron reminders) |
+| Payments | [Stripe](https://stripe.com) Checkout + webhooks |
+| Movie data | [TMDB API](https://www.themoviedb.org/documentation/api) |
+| Email | Nodemailer + [Brevo](https://brevo.com) SMTP |
+| Hosting | Vercel |
+
+## 📁 Project Structure
+
 ```
 quickshow/
-├── client/   # React + Vite frontend
-└── server/   # Express API + Inngest functions
+├── client/                 # React + Vite frontend
+│   ├── public/
+│   └── src/
+│       ├── components/     # Navbar, MovieCard, DateSelect, admin/…
+│       ├── context/        # AppContext (global state + API helpers)
+│       ├── lib/            # time/date formatters
+│       └── pages/          # Home, Movies, MovieDetails, SeatLayout, MyBookings, admin/…
+└── server/                 # Express API
+    ├── configs/            # MongoDB + Nodemailer
+    ├── controllers/        # show, booking, admin, user, stripe webhooks
+    ├── inngest/            # background functions
+    ├── middleware/         # admin protection
+    ├── models/             # User, Movie, Show, Booking
+    └── routes/
 ```
 
-## 1. Get your API keys
-| Service | What you need |
-|---|---|
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Connection string (`mongodb+srv://user:pass@cluster.mongodb.net`, no trailing `/`) |
-| [Clerk](https://clerk.com) | Publishable key + Secret key |
-| [Inngest](https://inngest.com) | Event key + Signing key |
-| [TMDB](https://www.themoviedb.org/settings/api) | **API Read Access Token** |
-| [Stripe](https://stripe.com) | Publishable + Secret key (test mode), webhook secret |
-| [Brevo](https://brevo.com) | SMTP login + SMTP key, and a verified sender email |
+## 🚀 Getting Started
 
-## 2. Run locally
+**Prerequisites:** Node.js 18+, and accounts for MongoDB Atlas, Clerk, Inngest, TMDB, Stripe and Brevo.
+
 ```bash
-# backend
-cd server
-cp .env.example .env     # fill in the values
-npm install
-npm run server           # http://localhost:3000
-
-# frontend (new terminal)
-cd client
-cp .env.example .env     # fill in the values
-npm install
-npm run dev              # http://localhost:5173
-```
-
-For Inngest locally run `npx inngest-cli@latest dev -u http://localhost:3000/api/inngest`.
-For Stripe webhooks locally: `stripe listen --forward-to localhost:3000/api/stripe`.
-
-## 3. One-time service setup
-1. **Admin role (Clerk):** Clerk Dashboard → Users → your user → *Private metadata* → `{ "role": "admin" }`. Then open `/admin`.
-2. **Clerk ↔ Inngest (user sync):** Clerk Dashboard → Configure → Webhooks → Inngest integration → connect your Inngest account and enable events `user.created`, `user.updated`, `user.deleted`. (Users are copied into MongoDB by Inngest.)
-3. **Inngest app sync:** after deploying the backend, Inngest Dashboard → Apps → *Sync new app* → `https://<your-backend>.vercel.app/api/inngest`.
-4. **Stripe webhook:** Stripe Dashboard → Developers → Webhooks → add endpoint `https://<your-backend>.vercel.app/api/stripe`, event `checkout.session.completed`; copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-5. **Test card:** `4242 4242 4242 4242`, any future date, any CVC.
-
-## 4. Deploy to Vercel (two projects, same GitHub repo)
-**Backend**
-1. Vercel → *Add New Project* → import repo → **Root Directory: `server`** → Framework: *Other*.
-2. Add all variables from `server/.env.example` → Deploy.
-
-**Frontend**
-1. Vercel → *Add New Project* → import the same repo → **Root Directory: `client`** → Framework: *Vite*.
-2. Add variables from `client/.env.example` (`VITE_BASE_URL` = your backend URL, no trailing slash) → Deploy.
-
-Then complete steps 3 and 4 above with the deployed backend URL. If you change env vars, redeploy.
-
-## Push to GitHub
-```bash
+# 1. Clone
+git clone https://github.com/<your-username>/quickshow.git
 cd quickshow
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-git push -u origin main
+
+# 2. Backend
+cd server
+cp .env.example .env      # fill in your keys
+npm install
+npm run server            # → http://localhost:3000
+
+# 3. Frontend (new terminal)
+cd client
+cp .env.example .env      # fill in your keys
+npm install
+npm run dev               # → http://localhost:5173
 ```
 
-## Notes
-- The video's downloadable asset pack (hero photo, dummy data) isn't included; this project ships its own logo/favicon/hero background (`client/public`, `client/src/assets`) and gets all real data from TMDB. Drop in your own images any time.
-- Trailers on the home page come from each movie's TMDB YouTube trailer, saved when the show is added.
-- Prices use `VITE_CURRENCY` for display, but Stripe charges in USD.
+Local helpers:
+```bash
+# Inngest dev server
+npx inngest-cli@latest dev -u http://localhost:3000/api/inngest
+
+# Stripe webhook forwarding
+stripe listen --forward-to localhost:3000/api/stripe
+```
+
+## 🔐 Environment Variables
+
+**`server/.env`**
+
+| Variable | Description |
+|---|---|
+| `MONGODB_URI` | Atlas connection string, no trailing `/` (the `quickshow` db name is appended) |
+| `CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk API keys |
+| `INNGEST_SIGNING_KEY` / `INNGEST_EVENT_KEY` | Inngest keys |
+| `TMDB_API_KEY` | TMDB **API Read Access Token** |
+| `STRIPE_PUBLISHABLE_KEY` / `STRIPE_SECRET_KEY` | Stripe keys (test mode) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook endpoint |
+| `SMTP_USER` / `SMTP_PASS` | Brevo SMTP login / key |
+| `SENDER_EMAIL` | Verified sender address |
+
+**`client/.env`**
+
+| Variable | Description |
+|---|---|
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| `VITE_BASE_URL` | Backend URL (e.g. `http://localhost:3000`, no trailing slash) |
+| `VITE_CURRENCY` | Currency symbol shown in the UI (e.g. `$`) |
+| `VITE_TMDB_IMAGE_BASE_URL` | `https://image.tmdb.org/t/p/original` |
+
+> Never commit `.env` files — they are already in `.gitignore`.
+
+## 🛠 One-time Service Setup
+
+1. **Admin role** – Clerk Dashboard → Users → your user → *Private metadata* → `{ "role": "admin" }`, then open `/admin`.
+2. **Clerk → Inngest user sync** – Clerk Dashboard → Configure → Webhooks → *Inngest* integration; enable `user.created`, `user.updated`, `user.deleted`.
+3. **Inngest app sync** – after deploying the backend: Inngest Dashboard → Apps → *Sync new app* → `https://<backend>.vercel.app/api/inngest`.
+4. **Stripe webhook** – Stripe Dashboard → Developers → Webhooks → endpoint `https://<backend>.vercel.app/api/stripe`, event `checkout.session.completed`.
+5. **Test payment** – card `4242 4242 4242 4242`, any future expiry, any CVC.
+
+
