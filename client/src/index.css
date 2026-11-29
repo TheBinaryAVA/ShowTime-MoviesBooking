@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: #f84565;
+  --color-primary-dull: #d63854;
+}
+
+* { font-family: 'Outfit', sans-serif; }
+
+body { background-color: #09090b; color: white; }
+
+::-webkit-scrollbar { display: none; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
