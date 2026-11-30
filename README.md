@@ -1,5 +1,6 @@
 
-**A full-stack movie ticket booking app built with the MERN stack**
+## A full-stack movie ticket booking app built with the MERN stack
+
 
 Browse movies · pick seats · pay with Stripe · get email confirmations · manage everything from an admin dashboard
 
